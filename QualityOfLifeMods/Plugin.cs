@@ -19,6 +19,7 @@ public class Plugin : MelonMod
     {
         ClassInjector.RegisterTypeInIl2Cpp<ChestExtinctionPurchaser>();
         ClassInjector.RegisterTypeInIl2Cpp<MinionSender>();
+        ClassInjector.RegisterTypeInIl2Cpp<SilverBoxActivator>();
 
         Settings = new(MyPluginInfo.PLUGIN_GUID);
         LoggerInstance.Msg($"Plugin {MyPluginInfo.PLUGIN_GUID} is loaded!");
@@ -35,5 +36,6 @@ public class Plugin : MelonMod
         if (sceneName != "Game") return;
         ModUtils.RegisterComponent<ChestExtinctionPurchaser>();
         ModUtils.RegisterComponent<MinionSender>();
+        ModUtils.RegisterComponent<SilverBoxActivator>();
     }
 }
