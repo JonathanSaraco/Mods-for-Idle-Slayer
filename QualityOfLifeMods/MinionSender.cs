@@ -10,6 +10,8 @@ namespace QualityOfLifeMods
         public static MinionSender Instance { get; private set; }
         private const float CheckInterval = 1f;
         private float _nextCheckTime;
+        private DailyMinionBonus _dailyBonus;
+        private bool _loggedMissingBonus;
         private bool _minionSenderEnabled;
         public bool MinionSenderEnabled
         {
@@ -49,6 +51,7 @@ namespace QualityOfLifeMods
             if (!_minionSenderEnabled || Time.unscaledTime < _nextCheckTime) return;
             _nextCheckTime = Time.unscaledTime + CheckInterval;
             ClaimAndSendMinions();
+            if (Plugin.Settings.MinionDailyBonus.Value) UseDailyBonus();
         }
         private void ToggleMinionSender(string type, ref bool state, bool showPopup)
         {
@@ -85,6 +88,32 @@ namespace QualityOfLifeMods
 
             if (sent > 0)
                 Melon<Plugin>.Logger.Msg($"Sent {sent} minion(s) to work");
+        }
+
+        private void UseDailyBonus()
+        {
+            var bonus = DailyMinionBonus.instance;
+            if (!bonus)
+            {
+                if (!_loggedMissingBonus)
+                    Melon<Plugin>.Logger.Msg("The daily minion bonus isn't loaded yet");
+                _loggedMissingBonus = true;
+                return;
+            }
+
+            // The bonus reads when it was last used in Start, so leave it alone until the check after it appears
+            if (_dailyBonus != bonus)
+            {
+                _dailyBonus = bonus;
+                return;
+            }
+
+            // Only when it's free: never start or skip an ad
+            var ads = AdsManager.instance;
+            if (!ads || !ads.AdsRemoved() || !bonus.CanTriggerDailyBonus()) return;
+
+            bonus.ShowAd();
+            Melon<Plugin>.Logger.Msg("Used the daily minion bonus");
         }
     }
 }
